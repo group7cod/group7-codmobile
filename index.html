@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُبعِد الطفش ورافع الضغط</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-0.6deg); }
+      40% { transform: translateX(6px) rotate(0.6deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shake 0.32s ease;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .bp-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .bp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bp-track {
+      height: 10px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bp-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--ok);
+      transition: width 0.25s ease, background-color 0.25s ease;
+      border-radius: 999px;
+    }
+
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-muted {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-muted:hover {
+      background: #475569;
+    }
+
+    .btn-danger {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #0f172a;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #052e16;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #082f49;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 22px auto 60px;
+      padding: 0 16px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(56, 189, 248, 0.1));
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .card p.desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .arena {
+      position: relative;
+      height: 175px;
+      background: #0b1120;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #runawayBtn {
+      position: absolute;
+      top: 65px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--blue);
+      color: #082f49;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: top 0.14s ease, left 0.14s ease, transform 0.14s ease;
+    }
+
+    .status-line {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      min-height: 24px;
+    }
+
+    .progress-wrap {
+      background: #0b1120;
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.2s ease;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .big-red {
+      width: 100%;
+      padding: 18px;
+      font-size: 1.05rem;
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff;
+      border-radius: 14px;
+      box-shadow: 0 6px 0 #7f1d1d;
+    }
+
+    .big-red:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #7f1d1d;
+    }
+
+    .form-box {
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .terms-arena {
+      position: relative;
+      height: 68px;
+      background: #0f172a;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+
+    .terms-mover {
+      position: absolute;
+      top: 18px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: top 0.14s ease, right 0.14s ease, left 0.14s ease;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .cert-box {
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>⚡ مُبعِد الطفش ورافع الضغط</span>
+      </div>
+
+      <div class="stats-bar">
+        <div class="bp-box">
+          <div class="bp-top">
+            <span>الضغط: <span id="bpValue">120</span>/80 mmHg</span>
+            <span id="bpLabel">هادي ومروق</span>
+          </div>
+          <div class="bp-track">
+            <div class="bp-fill" id="bpFill"></div>
+          </div>
+        </div>
+
+        <div class="pill">⏱️ ضايع: <span id="timeSpent">0</span> ث</div>
+
+        <button class="btn-muted" id="muteBtn" type="button">🔊 الصوت شغال</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>أهلاً بك في تجربة اختبار الأعصاب</h1>
+        <p>الهدف بسيط: نطير الطفش... ونشوف كم تتحمل قبل لا يرتفع ضغطك على الفاضي.</p>
+      </div>
+      <button class="btn-danger" id="surrenderBtn" type="button">🏳️ أستسلم (طلع النتيجة)</button>
+    </section>
+
+    <div class="grid">
+      <!-- 1. الزر الهارب -->
+      <article class="card">
+        <div>
+          <h2>1. الزر الهارب</h2>
+          <p class="desc">حاول تضغط على الزر الأزرق. كل ما تقرب منه يغير مكانه ويستفزك.</p>
+        </div>
+        <div class="arena" id="runawayArena">
+          <button id="runawayBtn" type="button">اضغط هنا لو تقدر</button>
+        </div>
+        <div class="status-line" id="runawayStatus">المحاولات الفاشلة: 0</div>
+      </article>
+
+      <!-- 2. شريط التحميل 99% -->
+      <article class="card">
+        <div>
+          <h2>2. تحميل الجائزة الكبرى (99% للأبد)</h2>
+          <p class="desc">الشريط يقرب يخلص... وبعدين يقرر يرجع ورا. زر التسريع عكسي تماماً.</p>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="fakeProgressBar"></div>
+        </div>
+        <div class="status-line" id="progressStatus">النسبة: 0% — بسم الله نبدأ</div>
+        <div class="row-actions">
+          <button class="btn-blue" id="boostBtn" type="button">🚀 تسريع التحميل</button>
+          <button class="btn-muted" id="resetProgressBtn" type="button">إعادة من الصفر</button>
+        </div>
+      </article>
+
+      <!-- 3. اختبار ضبط النفس -->
+      <article class="card">
+        <div>
+          <h2>3. اختبار ضبط النفس</h2>
+          <p class="desc">مكتوب عليه لا تضغطه... والفضول بيخليك تضغطه أكثر من مرة.</p>
+        </div>
+        <button class="big-red" id="redBtn" type="button">⛔ لا تضغط هذا الزر أبداً</button>
+        <div class="status-line" id="redStatus">عدد اللقافة: 0 مرة</div>
+      </article>
+
+      <!-- 4. نموذج التسجيل المخادع -->
+      <article class="card">
+        <div>
+          <h2>4. نموذج استلام الجائزة الوهمية</h2>
+          <p class="desc">اختر رقم الجوال بالسلايدر، وافق على الشروط الهاربة، واضغط إرسال.</p>
+        </div>
+        <div class="form-box">
+          <div>
+            <label for="phoneSlider" style="display:block;font-size:0.85rem;margin-bottom:4px;">
+              رقم الجوال المختار: <strong id="phoneDisplay">0550000000</strong>
+            </label>
+            <input id="phoneSlider" type="range" min="500000000" max="599999999" value="550000000" />
+          </div>
+
+          <div class="terms-arena" id="termsArena">
+            <div class="terms-mover" id="termsMover">
+              <input id="termsCheck" type="checkbox" />
+              <label for="termsCheck" style="cursor:pointer;">أوافق على الشروط (اللي ما قريتها)</label>
+            </div>
+          </div>
+
+          <div class="row-actions">
+            <button class="btn-ok" id="fakeSubmitBtn" type="button">إرسال الطلب</button>
+            <button class="btn-warn" id="cancelTrapBtn" type="button">إلغاء</button>
+          </div>
+          <div class="status-line" id="formStatus">بانتظار إبداعاتك...</div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- نافذة شهادة صبر أيوب -->
+  <div class="modal-backdrop" id="certModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>🏆 شهادة صبر أيوب الرسمية</h3>
+      <p style="margin:0;color:var(--muted);font-size:0.9rem;">تم توثيق صمودك أمام مقالب الموقع بنجاح:</p>
+      <div class="cert-box" id="certText"></div>
+      <div class="row-actions">
+        <button class="btn-blue" id="copyCertBtn" type="button">📋 نسخ النتيجة</button>
+        <button class="btn-muted" id="closeCertBtn" type="button">رجوع للمعاناة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      bp: 120,
+      maxBp: 120,
+      seconds: 0,
+      muted: false,
+      dodges: 0,
+      redClicks: 0,
+      progress: 0,
+      progressDir: 1,
+      stuckAt99: 0
+    };
+
+    let audioCtx = null;
+
+    function playTone(freq = 520, duration = 0.09, type = "sine") {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    const bpValueEl = document.getElementById("bpValue");
+    const bpLabelEl = document.getElementById("bpLabel");
+    const bpFillEl = document.getElementById("bpFill");
+    const topbarEl = document.getElementById("topbar");
+
+    function updateBP(delta, toneFreq = 600) {
+      state.bp = Math.max(110, Math.min(220, state.bp + delta));
+      if (state.bp > state.maxBp) state.maxBp = state.bp;
+
+      bpValueEl.textContent = state.bp;
+      const pct = Math.min(100, Math.max(8, ((state.bp - 110) / (220 - 110)) * 100));
+      bpFillEl.style.width = pct + "%";
+
+      if (state.bp < 140) {
+        bpFillEl.style.backgroundColor = "#22c55e";
+        bpLabelEl.textContent = "هادي ومروق";
+      } else if (state.bp < 175) {
+        bpFillEl.style.backgroundColor = "#f59e0b";
+        bpLabelEl.textContent = "بدأ يرتفع شوي";
+      } else {
+        bpFillEl.style.backgroundColor = "#ef4444";
+        bpLabelEl.textContent = "خطر! لا تكسر الشاشة";
+      }
+
+      if (delta > 0) {
+        playTone(toneFreq, 0.1, "triangle");
+        topbarEl.classList.remove("shake");
+        void topbarEl.offsetWidth;
+        topbarEl.classList.add("shake");
+      }
+    }
+
+    // عداد الوقت الضائع
+    const timeSpentEl = document.getElementById("timeSpent");
+    setInterval(() => {
+      state.seconds += 1;
+      timeSpentEl.textContent = state.seconds;
+      if (state.seconds % 15 === 0) {
+        updateBP(3, 440);
+      }
+    }, 1000);
+
+    // زر كتم الصوت
+    const muteBtn = document.getElementById("muteBtn");
+    muteBtn.addEventListener("click", () => {
+      state.muted = !state.muted;
+      muteBtn.textContent = state.muted ? "🔇 الصوت مكتوم" : "🔊 الصوت شغال";
+    });
+
+    // 1. الزر الهارب
+    const runawayArena = document.getElementById("runawayArena");
+    const runawayBtn = document.getElementById("runawayBtn");
+    const runawayStatus = document.getElementById("runawayStatus");
+    const tauntTexts = [
+      "قربت... بس لا!",
+      "أسرع شوي يا بطل",
+      "وش فيك معصب؟",
+      "الزر في إجازة حالياً",
+      "حاول بكرة يمكن يضبط",
+      "لو تضغطني بعطيك... لا ما بعطيك"
+    ];
+
+    function dodgeRunaway() {
+      const maxX = Math.max(10, runawayArena.clientWidth - runawayBtn.offsetWidth - 10);
+      const maxY = Math.max(10, runawayArena.clientHeight - runawayBtn.offsetHeight - 10);
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+
+      runawayBtn.style.left = x + "px";
+      runawayBtn.style.top = y + "px";
+      runawayBtn.style.transform = "none";
+
+      state.dodges += 1;
+      runawayBtn.textContent = tauntTexts[state.dodges % tauntTexts.length];
+      runawayStatus.textContent = `المحاولات الفاشلة: ${state.dodges} — والضغط يرتفع!`;
+      updateBP(4, 740);
+    }
+
+    runawayBtn.addEventListener("mouseenter", dodgeRunaway);
+    runawayBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      dodgeRunaway();
+    }, { passive: false });
+    runawayBtn.addEventListener("click", dodgeRunaway);
+
+    // 2. شريط التحميل 99%
+    const fakeProgressBar = document.getElementById("fakeProgressBar");
+    const progressStatus = document.getElementById("progressStatus");
+    const boostBtn = document.getElementById("boostBtn");
+    const resetProgressBtn = document.getElementById("resetProgressBtn");
+
+    function renderProgress() {
+      fakeProgressBar.style.width = state.progress + "%";
+    }
+
+    setInterval(() => {
+      if (state.progress < 99 && state.progressDir === 1) {
+        state.progress = Math.min(99, state.progress + (Math.random() > 0.45 ? 7 : 3));
+        progressStatus.textContent = `النسبة: ${state.progress}% — باقي شوي بس...`;
+        if (state.progress === 99) {
+          state.stuckAt99 = 0;
+          progressStatus.textContent = "النسبة: 99% — جاري التحقق من لا شيء...";
+        }
+      } else if (state.progress === 99) {
+        state.stuckAt99 += 1;
+        if (state.stuckAt99 >= 3) {
+          state.progress = 74;
+          state.stuckAt99 = 0;
+          progressStatus.textContent = "النسبة: 74% — رجعنا ورا بالغلط، معلش!";
+          updateBP(5, 360);
+        }
+      }
+      renderProgress();
+    }, 650);
+
+    boostBtn.addEventListener("click", () => {
+      state.progress = Math.max(0, state.progress - 18);
+      renderProgress();
+      progressStatus.textContent = `ضغطت تسريع فرجعنا إلى ${state.progress}%! أبدعت.`;
+      updateBP(6, 300);
+    });
+
+    resetProgressBtn.addEventListener("click", () => {
+      state.progress = 0;
+      state.stuckAt99 = 0;
+      renderProgress();
+      progressStatus.textContent = "النسبة: 0% — رجعناك للبداية بكل حب.";
+      updateBP(4, 420);
+    });
+
+    // 3. اختبار ضبط النفس
+    const redBtn = document.getElementById("redBtn");
+    const redStatus = document.getElementById("redStatus");
+    const redMessages = [
+      "قلت لك لا تضغطه! أول مخالفة.",
+      "ما تتوب؟ ليش تضغطه مرة ثانية؟",
+      "خلاص عاد، الزر صار يضحك عليك.",
+      "لو تبت من أول مرة كان ضغطك أهدأ.",
+      "استمر، باقي لك خطوة وتصير خبير استفزاز."
+    ];
+
+    redBtn.addEventListener("click", () => {
+      state.redClicks += 1;
+      const msg = redMessages[(state.redClicks - 1) % redMessages.length];
+      redStatus.textContent = `عدد اللقافة: ${state.redClicks} مرة — ${msg}`;
+      updateBP(6, 660);
+    });
+
+    // 4. نموذج التسجيل المخادع
+    const phoneSlider = document.getElementById("phoneSlider");
+    const phoneDisplay = document.getElementById("phoneDisplay");
+    const termsArena = document.getElementById("termsArena");
+    const termsMover = document.getElementById("termsMover");
+    const termsCheck = document.getElementById("termsCheck");
+    const fakeSubmitBtn = document.getElementById("fakeSubmitBtn");
+    const cancelTrapBtn = document.getElementById("cancelTrapBtn");
+    const formStatus = document.getElementById("formStatus");
+
+    phoneSlider.addEventListener("input", () => {
+      // يخلي الرقم يقفز أحياناً لتصعيب الضبط الدقيق
+      let val = Number(phoneSlider.value);
+      if (Math.random() < 0.25) {
+        val = Math.min(599999999, Math.max(500000000, val + (Math.random() > 0.5 ? 3719 : -4183)));
+        phoneSlider.value = val;
+      }
+      phoneDisplay.textContent = "0" + phoneSlider.value;
+    });
+
+    function moveTerms() {
+      const maxX = Math.max(6, termsArena.clientWidth - termsMover.offsetWidth - 10);
+      const maxY = Math.max(6, termsArena.clientHeight - termsMover.offsetHeight - 8);
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+      termsMover.style.right = "auto";
+      termsMover.style.left = x + "px";
+      termsMover.style.top = y + "px";
+      updateBP(3, 590);
+    }
+
+    termsMover.addEventListener("mouseenter", moveTerms);
+    termsCheck.addEventListener("click", (e) => {
+      if (Math.random() < 0.65) {
+        e.preventDefault();
+        moveTerms();
+        formStatus.textContent = "الشروط هربت لأنها حست إنك ما قريتها.";
+      }
+    });
+
+    fakeSubmitBtn.addEventListener("click", () => {
+      if (!termsCheck.checked) {
+        formStatus.textContent = "لازم توافق على الشروط أولاً... وهي لسه تتهرب!";
+        updateBP(5, 500);
+        return;
+      }
+      formStatus.textContent = "تم الإرسال بنجاح إلى سلة المهملات! الجائزة: لا شيء.";
+      updateBP(8, 820);
+    });
+
+    cancelTrapBtn.addEventListener("click", () => {
+      formStatus.textContent = "ما في إلغاء... كمل أو اطلع وأنت مبسوط.";
+      updateBP(4, 460);
+    });
+
+    // نافذة شهادة صبر أيوب
+    const surrenderBtn = document.getElementById("surrenderBtn");
+    const certModal = document.getElementById("certModal");
+    const certText = document.getElementById("certText");
+    const copyCertBtn = document.getElementById("copyCertBtn");
+    const closeCertBtn = document.getElementById("closeCertBtn");
+
+    surrenderBtn.addEventListener("click", () => {
+      const summary = [
+        "شهادة صبر أيوب - مُبعِد الطفش ورافع الضغط",
+        `الوقت الضائع: ${state.seconds} ثانية`,
+        `الضغط الحالي: ${state.bp}/80 mmHg`,
+        `أعلى ضغط وصلته: ${state.maxBp}/80 mmHg`,
+        `محاولات الزر الهارب: ${state.dodges}`,
+        `ضغطات الزر الأحمر: ${state.redClicks}`
+      ].join("
+");
+
+      certText.textContent = summary;
+      certModal.classList.add("open");
+    });
+
+    closeCertBtn.addEventListener("click", () => {
+      certModal.classList.remove("open");
+    });
+
+    copyCertBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(certText.textContent);
+        copyCertBtn.textContent = "✅ تم النسخ!";
+        setTimeout(() => {
+          copyCertBtn.textContent = "📋 نسخ النتيجة";
+        }, 1500);
+      } catch (_) {
+        copyCertBtn.textContent = "انسخ النص يدوياً";
+      }
+    });
+  </script>
+</body>
+</html>
