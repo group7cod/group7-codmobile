@@ -688,7 +688,6 @@
     const formStatus = document.getElementById("formStatus");
 
     phoneSlider.addEventListener("input", () => {
-      // يخلي الرقم يقفز أحياناً لتصعيب الضبط الدقيق
       let val = Number(phoneSlider.value);
       if (Math.random() < 0.25) {
         val = Math.min(599999999, Math.max(500000000, val + (Math.random() > 0.5 ? 3719 : -4183)));
@@ -747,8 +746,7 @@
         `أعلى ضغط وصلته: ${state.maxBp}/80 mmHg`,
         `محاولات الزر الهارب: ${state.dodges}`,
         `ضغطات الزر الأحمر: ${state.redClicks}`
-      ].join("
-");
+      ].join("\n");
 
       certText.textContent = summary;
       certModal.classList.add("open");
