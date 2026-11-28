@@ -1,1 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُبعِد الطفش الفوري (نسخة رفع الضغط) 😤</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط عربية جميلة من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
 
+        /* حركات اهتزاز مستفزة عند ارتفاع الضغط */
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-4px, 2px) rotate(-1deg); }
+            40% { transform: translate(4px, -2px) rotate(1deg); }
+            60% { transform: translate(-3px, -2px) rotate(0deg); }
+            80% { transform: translate(3px, 2px) rotate(-1deg); }
+        }
+
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .animate-pulse-fast {
+            animation: pulse-fast 0.8s infinite;
+        }
+
+        /* تخصيص شريط التمرير للشروط والأحكام */
+        .terms-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .terms-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .terms-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+        }
+
+        /* انتقال ناعم للزر الهارب */
+        #runaway-btn {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-rose-50 to-indigo-100 min-h-screen text-slate-800 pb-24">
+
+    <!-- الشريط العلوي الثابت: مقياس الضغط والوقت الضائع -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-rose-200 shadow-md px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- الشعار -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl animate-bounce">🤯</span>
+                <div>
+                    <h1 class="font-black text-base sm:text-xl text-rose-600 leading-tight">مُبعِد الطفش 3000</h1>
+                    <p class="text-[11px] text-slate-500 font-semibold">نضمن لك نسيان الملل (وتذكر الصداع)</p>
+                </div>
+            </div>
+
+            <!-- مؤشرات الضغط والوقت -->
+            <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+                <!-- مقياس ضغط الدم -->
+                <div id="bp-box" class="bg-slate-100 border-2 border-slate-300 rounded-2xl px-3 py-1.5 flex items-center gap-2 transition-colors duration-300">
+                    <span id="bp-icon" class="text-xl">🩺</span>
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-500">ضغط دمك الحالي</div>
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="bp-value" class="font-black text-sm sm:text-base text-emerald-600" dir="ltr">120 / 80</span>
+                            <span id="bp-status" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">رايق</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- عداد الوقت الضائع -->
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-xl">⏳</span>
+                    <div>
+                        <div class="text-[10px] font-bold text-amber-700">الوقت الضائع</div>
+                        <div id="wasted-time" class="font-black text-sm sm:text-base text-amber-900" dir="ltr">00:00</div>
+                    </div>
+                </div>
+
+                <!-- زر كتم/تشغيل الصوت -->
+                <button id="sound-toggle" onclick="toggleSound()" title="تشغيل/كتم المؤثرات الصوتية"
+                    class="p-2.5 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-lg transition active:scale-95">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- منطقة الرسائل العائمة المستفزة (Toast Notifications) -->
+    <div id="toast-container" class="fixed top-20 left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-4xl mx-auto px-4 pt-6 space-y-8">
+
+        <!-- القسم 1: الزر الهارب (The Runaway Button) -->
+        <section class="bg-white rounded-3xl shadow-xl border-2 border-indigo-100 p-6 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+                <span class="bg-indigo-100 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full">المهمة ١: السرعة والتركيز</span>
+                <span id="runaway-counter" class="text-xs font-bold text-slate-400">محاولات فاشلة: 0</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2">أهلاً بك! تبي تبعد الطفش بضغطة زر؟</h2>
+            <p class="text-slate-600 text-sm mb-4">بسيطة جداً! فقط اضغط على الزر الأخضر بالأسفل وسنفتح لك بوابة السعادة والوناسة فوراً.</p>
+
+            <!-- ساحة هروب الزر -->
+            <div id="runaway-arena" class="relative w-full h-56 sm:h-64 bg-gradient-to-b from-slate-50 to-indigo-50/60 rounded-2xl border-2 border-dashed border-indigo-200 flex items-center justify-center overflow-hidden">
+                <p id="runaway-taunt" class="text-indigo-400/80 font-bold text-sm pointer-events-none select-none text-center px-4">
+                    الزر ينتظرك... لا تخاف ما يعض 👀
+                </p>
+                
+                <button id="runaway-btn"
+                    class="absolute z-10 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black py-3 px-6 rounded-2xl shadow-lg shadow-emerald-500/30 border-b-4 border-emerald-700 text-sm sm:text-base cursor-pointer whitespace-nowrap">
+                    اضغط هنا لإبعاد الطفش فوراً! ✨
+                </button>
+            </div>
+        </section>
+
+        <!-- القسم 2: شريط التحميل الكاذب (The Fake Loading Bar) -->
+        <section class="bg-white rounded-3xl shadow-xl border-2 border-amber-100 p-6">
+            <div class="flex items-center justify-between mb-3">
+                <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">المهمة ٢: تحميل المتعة</span>
+                <button onclick="boostLoading()" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-xl shadow transition active:scale-95">
+                    تسريع التحميل ⚡
+                </button>
+            </div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800 mb-1">جاري تجهيز النكتة اللي بتضحكك...</h2>
+            <p id="loading-msg" class="text-xs sm:text-sm font-bold text-amber-600 mb-3">جاري الاتصال بسيرفرات الضحك في المريخ...</p>
+            
+            <div class="w-full bg-slate-200 rounded-full h-7 p-1 overflow-hidden relative shadow-inner">
+                <div id="fake-progress-bar" class="bg-gradient-to-l from-amber-500 via-orange-500 to-rose-500 h-full rounded-full transition-all duration-300 flex items-center justify-center text-white text-xs font-black" style="width: 15%;">
+                    15%
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم 3: اختبار الصبر (الزر الأحمر المحظور) -->
+        <section class="bg-white rounded-3xl shadow-xl border-2 border-rose-100 p-6 text-center">
+            <span class="bg-rose-100 text-rose-700 text-xs font-extrabold px-3 py-1 rounded-full">المهمة ٣: قوة الإرادة</span>
+            <h2 class="text-xl font-black text-slate-800 mt-3 mb-2">اختبار ضبط النفس</h2>
+            <p id="red-btn-dialogue" class="text-slate-600 font-bold text-sm sm:text-base min-h-[3rem] flex items-center justify-center bg-rose-50/70 rounded-2xl p-3 mb-5 border border-rose-100">
+                "أمانة لا تضغط هذا الزر الأحمر. خلك عاقل ولو مرة بحياتك."
+            </p>
+
+            <button id="forbidden-red-btn" onclick="pressRedButton()"
+                class="w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-gradient-to-b from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 text-white font-black text-base sm:text-lg shadow-2xl shadow-red-500/40 border-8 border-red-300 active:translate-y-2 transition-all mx-auto flex flex-col items-center justify-center gap-1 cursor-pointer">
+                <span class="text-3xl">🛑</span>
+                <span>لا تضغطني</span>
+            </button>
+        </section>
+
+        <!-- القسم 4: نموذج التسجيل المستفز (The Infuriating Form) -->
+        <section class="bg-white rounded-3xl shadow-xl border-2 border-purple-100 p-6 relative">
+            <div class="flex items-center justify-between mb-3">
+                <span class="bg-purple-100 text-purple-700 text-xs font-extrabold px-3 py-1 rounded-full">المهمة ٤: إثبات أنك إنسان</span>
+                <span class="text-xs text-slate-400 font-semibold">* جميع الحقول إجبارية (للأسف)</span>
+            </div>
+            <h2 class="text-xl font-black text-slate-800 mb-1">نموذج طلب "إذن الضحك" الرسمي</h2>
+            <p class="text-slate-500 text-xs sm:text-sm mb-5">عبي البيانات بدقة عشان نسمح لك تبتسم.</p>
+
+            <form id="troll-form" onsubmit="return false;" class="space-y-5">
+                <!-- الاسم -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">الاسم الثلاثي (بدون حروف مكررة):</label>
+                    <input type="text" id="troll-name" placeholder="اكتب اسمك هنا..." oninput="messWithNameInput(this)"
+                        class="w-full rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none px-4 py-2.5 text-sm font-semibold transition">
+                    <p id="name-hint" class="text-[11px] text-rose-500 font-bold mt-1 hidden"></p>
+                </div>
+
+                <!-- رقم الجوال بسلايدر مستفز -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-700">حدد رقم جوالك بدقة عبر المؤشر:</label>
+                        <span id="phone-display" class="font-black text-purple-700 bg-purple-100 px-3 py-1 rounded-xl text-sm" dir="ltr">0500000000</span>
+                    </div>
+                    <input type="range" id="phone-slider" min="500000000" max="599999999" value="500000000" oninput="updatePhoneSlider(this.value)"
+                        class="w-full accent-purple-600 cursor-pointer h-3 rounded-lg">
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="text-[11px] text-slate-400">حرك المؤشر ببطء شديد...</span>
+                        <button type="button" onclick="nudgePhone(-1)" class="text-xs bg-white border border-slate-300 px-2 py-1 rounded-lg hover:bg-slate-100 font-bold">-1</button>
+                        <button type="button" onclick="nudgePhone(1)" class="text-xs bg-white border border-slate-300 px-2 py-1 rounded-lg hover:bg-slate-100 font-bold">+1</button>
+                    </div>
+                </div>
+
+                <!-- الشروط والأحكام + مربع اختيار يهرب -->
+                <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200 space-y-3">
+                    <div class="text-xs text-slate-600 h-20 overflow-y-auto terms-scroll bg-white p-3 rounded-xl border border-slate-200 leading-relaxed">
+                        <strong>الشروط والأحكام الملزمة قانونياً:</strong><br>
+                        ١. يقر المستخدم بأن الطفش شعور اختياري وأن هذا الموقع غير مسؤول عن أي ارتفاع في ضغط الدم أو تكسير شاشة الجوال.<br>
+                        ٢. يلتزم المستخدم بالابتسامة الصفراء كل ٥ دقائق.<br>
+                        ٣. في حال نجاحك في إرسال هذا النموذج، يحق لنا تجاهل بياناتك تماماً.<br>
+                        ٤. البند الرابع: لا يوجد بند رابع، فقط نضيع وقتك في القراءة.
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-1">
+                        <input type="checkbox" id="troll-checkbox" onchange="handleTrollCheckbox(this)"
+                            class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                        <label for="troll-checkbox" id="checkbox-label" class="text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+                            أوافق على جميع الشروط وأتعهد بعدم العصبية
+                        </label>
+                    </div>
+                </div>
+
+                <!-- أزرار الخدعة (الأخضر الكبير يمسح، والرمادي الصغير يرسل) -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+                    <!-- الزر الفخ -->
+                    <button type="button" onclick="fakeSubmitReset()"
+                        class="w-full sm:w-auto flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-black py-3.5 px-6 rounded-2xl shadow-lg text-base transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <span>✅</span>
+                        <span>تأكيد وإرسال البيانات</span>
+                    </button>
+
+                    <!-- الزر الحقيقي المخفي بشكل مستفز -->
+                    <button type="button" onclick="realSubmitForm()"
+                        class="text-[10px] text-slate-400 hover:text-slate-600 underline decoration-dotted px-2 py-1 self-end sm:self-center">
+                        إرسال حقيقي
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- القسم 5: زر الاستسلام وإصدار شهادة الصبر -->
+        <section class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-3xl shadow-2xl p-6 sm:p-8 text-center">
+            <h2 class="text-xl sm:text-2xl font-black mb-2">وصلت حدك؟ خلاص راح الطفش؟ 😅</h2>
+            <p class="text-slate-300 text-xs sm:text-sm mb-6 max-w-md mx-auto">
+                إذا حسيت إن ضغطك وصل السقف وودك تنهي المعاناة، اضغط زر الاستسلام بالأسفل لاستلام شهادتك المعتمدة.
+            </p>
+            <button onclick="showCertificate()"
+                class="bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-900 font-black py-3.5 px-8 rounded-2xl shadow-lg shadow-amber-500/20 text-base sm:text-lg transition transform hover:scale-105 active:scale-95">
+                🏳️ أستسلم! طلع لي شهادتي
+            </button>
+        </section>
+
+    </main>
+
+    <!-- بانر الكوكيز العملاق المستفز (Cookie Banner) -->
+    <div id="cookie-banner" class="fixed bottom-0 inset-x-0 z-40 bg-white border-t-4 border-indigo-600 shadow-2xl p-4 sm:p-5 transition-transform duration-300">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <span class="text-3xl">🍪</span>
+                <div>
+                    <h3 class="font-black text-slate-800 text-sm sm:text-base">نحن نحترم خصوصيتك (تقريباً)!</h3>
+                    <p id="cookie-text" class="text-xs text-slate-600 mt-0.5">
+                        نستخدم ملفات تعريف الارتباط لمعرفة متى يرتفع ضغطك بالضبط، ولإرسال بياناتك إلى كوكب زحل. هل توافق؟
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 w-full md:w-auto justify-end shrink-0">
+                <button id="cookie-reject-btn" onclick="handleCookieReject()"
+                    class="text-xs text-slate-400 hover:text-slate-600 font-semibold px-3 py-2 rounded-xl border border-slate-200 transition">
+                    رفض الكل
+                </button>
+                <button onclick="acceptCookies()"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm sm:text-base px-6 py-3 rounded-2xl shadow-lg shadow-indigo-500/30 animate-pulse-fast">
+                    موافق على كل شيء 😍
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الإعلان الوهمي المنبثقة (Fake Pop-up) -->
+    <div id="fake-popup" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div id="popup-card" class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-yellow-400 relative transition-all duration-200">
+            <!-- زر إغلاق وهمي صغير -->
+            <button id="fake-close-x" onclick="handleFakePopupClose()"
+                class="absolute top-3 left-3 w-6 h-6 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-500 text-xs font-black flex items-center justify-center transition">
+                ✕
+            </button>
+            
+            <div class="text-5xl mb-3 animate-bounce">📱🎉</div>
+            <span class="bg-yellow-100 text-yellow-800 text-xs font-black px-3 py-1 rounded-full">فرصة العمر الحصرية</span>
+            <h3 id="popup-title" class="text-xl font-black text-slate-800 mt-3 mb-2">مبروووك! ربحت آيفون 99 برو ماكس!</h3>
+            <p id="popup-desc" class="text-xs sm:text-sm text-slate-600 mb-5">
+                أنت الزائر رقم ١,٠٠٠,٠٠٠ لهذا اليوم! اضغط بالأسفل لاستلام جائزتك الوهمية فوراً.
+            </p>
+            <button onclick="claimFakePrize()"
+                class="w-full bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-slate-900 font-black py-3 rounded-2xl shadow-lg text-sm transition active:scale-95">
+                استلم الجائزة الآن 🎁
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة شهادة الصبر النهائية (Certificate Modal) -->
+    <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-amber-50 border-8 border-double border-amber-500 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl relative my-auto">
+            <div class="text-4xl sm:text-5xl mb-2">🏆📜</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-900 mb-1">شهادة "صبر أيوب" المعتمدة</h2>
+            <p class="text-xs font-bold text-amber-700 mb-5">صادرة عن الهيئة العليا لمكافحة الطفش ورفع الضغط</p>
+
+            <div class="bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-inner space-y-3 mb-6">
+                <p class="text-sm text-slate-600">نشهد بأن البطل الصامد صمد في وجه الاستفزاز لمدة:</p>
+                <div id="cert-time" class="text-2xl font-black text-indigo-600" dir="ltr">00:00</div>
+                
+                <div class="border-t border-slate-100 pt-3">
+                    <p class="text-sm text-slate-600">ووصل ضغط دمه الافتراضي إلى:</p>
+                    <div id="cert-bp" class="text-2xl font-black text-rose-600" dir="ltr">120 / 80</div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-3">
+                    <span class="text-xs font-bold text-slate-400">التشخيص الطبي لحالتك:</span>
+                    <p id="cert-rank" class="text-base sm:text-lg font-black text-emerald-700 mt-1">أعصاب من حديد 🧊</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="copyResultText()"
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-2xl shadow transition text-sm">
+                    📋 نسخ النتيجة لمشاركتها
+                </button>
+                <button onclick="restartChallenge()"
+                    class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-2xl transition text-sm">
+                    🔄 إعادة رفع الضغط
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. إدارة الصوت (Web Audio API بدون ملفات خارجية)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? 'تم تشغيل المؤثرات الصوتية المستفزة 🔊' : 'تم كتم الصوت (بس الضغط باقي يرتفع) 🔇', 'info');
+        }
+
+        // توليد أصوات مضحكة (نغمة هروب، خطأ، تنبيه)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'boing') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'pop') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                }
+            } catch (e) {
+                // تجاهل أخطاء الصوت في حال عدم تفاعل المستخدم بعد
+            }
+        }
+
+        // ==========================================
+        // 2. مقياس ضغط الدم والوقت الضائع
+        // ==========================================
+        let systolic = 120;
+        let diastolic = 80;
+        let secondsWasted = 0;
+
+        // تحديث العداد كل ثانية
+        setInterval(() => {
+            secondsWasted++;
+            const mins = String(Math.floor(secondsWasted / 60)).padStart(2, '0');
+            const secs = String(secondsWasted % 60).padStart(2, '0');
+            document.getElementById('wasted-time').textContent = `${mins}:${secs}`;
+        }, 1000);
+
+        // دالة لرفع الضغط وإضافة تأثير اهتزاز
+        function raiseBloodPressure(sysAdd, diaAdd, reasonMessage) {
+            systolic = Math.min(240, systolic + sysAdd);
+            diastolic = Math.min(150, diastolic + diaAdd);
+
+            const bpValueEl = document.getElementById('bp-value');
+            const bpStatusEl = document.getElementById('bp-status');
+            const bpBoxEl = document.getElementById('bp-box');
+            const bpIconEl = document.getElementById('bp-icon');
+
+            bpValueEl.textContent = `${systolic} / ${diastolic}`;
+
+            // تحديث الحالة واللون حسب مستوى الضغط
+            if (systolic < 140) {
+                bpValueEl.className = 'font-black text-sm sm:text-base text-emerald-600';
+                bpStatusEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                bpStatusEl.textContent = 'رايق';
+            } else if (systolic < 170) {
+                bpValueEl.className = 'font-black text-sm sm:text-base text-amber-600';
+                bpStatusEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                bpStatusEl.textContent = 'بدأ يعصب';
+                bpIconEl.textContent = '😤';
+            } else if (systolic < 200) {
+                bpValueEl.className = 'font-black text-sm sm:text-base text-orange-600';
+                bpStatusEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800';
+                bpStatusEl.textContent = 'مرتفع جداً!';
+                bpIconEl.textContent = '🤬';
+            } else {
+                bpValueEl.className = 'font-black text-sm sm:text-base text-rose-600 animate-pulse';
+                bpStatusEl.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-600 text-white';
+                bpStatusEl.textContent = 'انفجار وشيك!';
+                bpIconEl.textContent = '🌋';
+            }
+
+            // اهتزاز الصندوق
+            bpBoxEl.classList.remove('animate-shake');
+            void bpBoxEl.offsetWidth; // إعادة تشغيل الأنيميشن
+            bpBoxEl.classList.add('animate-shake');
+
+            if (reasonMessage) {
+                showToast(reasonMessage, 'danger');
+            }
+        }
+
+        // نظام التنبيهات العائمة (Toasts)
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'danger' 
+                ? 'bg-rose-600 text-white border-rose-800' 
+                : 'bg-slate-800 text-white border-slate-950';
+            
+            toast.className = `${bgClass} border-b-4 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = msg;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // ==========================================
+        // 3. الزر الهارب (The Runaway Button)
+        // ==========================================
+        const runawayBtn = document.getElementById('runaway-btn');
+        const runawayArena = document.getElementById('runaway-arena');
+        const runawayTaunt = document.getElementById('runaway-taunt');
+        const runawayCounterEl = document.getElementById('runaway-counter');
+        let runawayAttempts = 0;
+
+        const taunts = [
+            "بطيء جداً! حاول مرة ثانية 😜",
+            "قربت... لا أمزح معك 😂",
+            "وش فيك؟ يدك ثقيلة اليوم؟ 🐢",
+            "مستحيل تصيدني، أنا أسرع من الواي فاي حقكم! ⚡",
+            "خلاص هالمرة بثبت... هههه صدقت؟ 🏃‍♂️💨",
+            "ركز شوي يا كابتن! 🎯",
+            "ضغطك ارتفع صح؟ باين عليك 🤣"
+        ];
+
+        function dodgeButton(e) {
+            if (e) e.preventDefault();
+            runawayAttempts++;
+            runawayCounterEl.textContent = `محاولات فاشلة: ${runawayAttempts}`;
+            
+            playSound('boing');
+
+            const arenaRect = runawayArena.getBoundingClientRect();
+            const btnRect = runawayBtn.getBoundingClientRect();
+
+            // حساب أقصى إحداثيات داخل الساحة حتى لا يخرج الزر خارج الإطار
+            const maxX = Math.max(10, arenaRect.width - btnRect.width - 16);
+            const maxY = Math.max(10, arenaRect.height - btnRect.height - 16);
+
+            const randomX = Math.floor(Math.random() * maxX) + 8;
+            const randomY = Math.floor(Math.random() * maxY) + 8;
+
+            runawayBtn.style.left = `${randomX}px`;
+            runawayBtn.style.top = `${randomY}px`;
+            runawayBtn.style.transform = `rotate(${(Math.random() * 20 - 10).toFixed(0)}deg)`;
+
+            const randomTaunt = taunts[runawayAttempts % taunts.length];
+            runawayTaunt.textContent = randomTaunt;
+
+            if (runawayAttempts % 3 === 0) {
+                raiseBloodPressure(5, 3, "الزر يطقطق عليك وضغطك ارتفع! 😤");
+            }
+        }
+
+        // الهروب عند اقتراب الماوس أو لمس الشاشة
+        runawayBtn.addEventListener('mouseenter', dodgeButton);
+        runawayBtn.addEventListener('touchstart', dodgeButton, { passive: false });
+        runawayBtn.addEventListener('click', () => {
+            // في حال استطاع المستخدم الإمساك به بطريقة إعجازية!
+            playSound('pop');
+            showToast("واو! مسكته! بس للأسف الزر طلع زينة وما يسوي شي 😂", "danger");
+            raiseBloodPressure(12, 8);
+        });
+
+        // ==========================================
+        // 4. شريط التحميل الكاذب (The Fake Loading Bar)
+        // ==========================================
+        let loadingProgress = 15;
+        let loadingDirection = 1;
+        const progressBar = document.getElementById('fake-progress-bar');
+        const loadingMsg = document.getElementById('loading-msg');
+
+        const loadingMessages = [
+            "جاري جمع النكت البايخة...",
+            "تم العثور على نكتة... لحظة طلعت مكررة!",
+            "باقي تكّة ويخلص التحميل...",
+            "أوبس! تعثر السيرفر ورجعنا للخلف 🔙",
+            "جاري تضييع وقتك بنجاح وبأعلى جودة..."
+        ];
+
+        setInterval(() => {
+            if (loadingDirection === 1) {
+                loadingProgress += Math.floor(Math.random() * 12) + 4;
+                if (loadingProgress >= 99) {
+                    loadingProgress = 99;
+                    loadingDirection = -1;
+                    loadingMsg.textContent = "٩٩٪... استعد للضحك! (أمزح، بنرجع نعيد 😂)";
+                    playSound('error');
+                    raiseBloodPressure(6, 4);
+                } else {
+                    loadingMsg.textContent = loadingMessages[Math.floor(loadingProgress / 25) % loadingMessages.length];
+                }
+            } else {
+                loadingProgress -= Math.floor(Math.random() * 18) + 8;
+                if (loadingProgress <= 12) {
+                    loadingProgress = 12;
+                    loadingDirection = 1;
+                    loadingMsg.textContent = "رجعنا للصفر تقريباً... الصبر زين يا طويل العمر!";
+                }
+            }
+            progressBar.style.width = `${loadingProgress}%`;
+            progressBar.textContent = `${loadingProgress}%`;
+        }, 1100);
+
+        function boostLoading() {
+            playSound('error');
+            loadingProgress = Math.max(5, loadingProgress - 25);
+            progressBar.style.width = `${loadingProgress}%`;
+            progressBar.textContent = `${loadingProgress}%`;
+            loadingMsg.textContent = "ضغطت تسريع؟ بالعناد بنرجع للخلف! 🤪";
+            raiseBloodPressure(7, 5, "زر التسريع طلع زر ترجيع!");
+        }
+
+        // ==========================================
+        // 5. اختبار الصبر (الزر الأحمر)
+        // ==========================================
+        let redClicks = 0;
+        const redDialogues = [
+            "قلت لك لا تضغطه! ليش العناد؟ 😒",
+            "يا أخي مكتوب بالخط العريض (لا تضغطني)! ما تقرأ؟ 😠",
+            "تمام، اضغط مرة ثانية وشوف وش بيصير... 😤",
+            "ما صار شي صح؟ بس ضغطك ارتفع على الفاضي! 😂",
+            "أنت إنسان مستفز رسمياً! وقف ضغط! 🤬",
+            "خلاص تعبت منك، اضغط لين تتكسر أصابعك! 🫠",
+            "تصدق إنك كسرت الرقم القياسي في اللقافة؟ 🏆"
+        ];
+
+        function pressRedButton() {
+            redClicks++;
+            playSound('error');
+            const dialogue = redDialogues[(redClicks - 1) % redDialogues.length];
+            const dialogueEl = document.getElementById('red-btn-dialogue');
+            const btn = document.getElementById('forbidden-red-btn');
+
+            dialogueEl.textContent = `"${dialogue}"`;
+            
+            // تصغير أو تكبير الزر بشكل عشوائي
+            const scale = redClicks % 2 === 0 ? 0.92 : 1.08;
+            btn.style.transform = `scale(${scale})`;
+
+            raiseBloodPressure(6, 4);
+        }
+
+        // ==========================================
+        // 6. نموذج التسجيل المستفز
+        // ==========================================
+        function messWithNameInput(input) {
+            const hint = document.getElementById('name-hint');
+            if (input.value.length > 0 && input.value.length % 4 === 0) {
+                // حذف آخر حرف أحياناً لإثارة الجنون
+                input.value = input.value.slice(0, -1);
+                hint.textContent = "عفواً، الكيبورد زلق وانمسح آخر حرف! كمل كتابة 😅";
+                hint.classList.remove('hidden');
+                playSound('boing');
+            } else {
+                hint.classList.add('hidden');
+            }
+        }
+
+        function updatePhoneSlider(val) {
+            document.getElementById('phone-display').textContent = '0' + val;
+        }
+
+        function nudgePhone(delta) {
+            const slider = document.getElementById('phone-slider');
+            // القفز برقم عشوائي كبير بدل +1 أو -1
+            const trollJump = delta * (Math.floor(Math.random() * 50000) + 12345);
+            let newVal = parseInt(slider.value) + trollJump;
+            newVal = Math.max(500000000, Math.min(599999999, newVal));
+            slider.value = newVal;
+            updatePhoneSlider(newVal);
+            playSound('boing');
+            showToast("أوبس! الزر حساس بزيادة وقفز الرقم 😂", "info");
+        }
+
+        let checkboxTimeout = null;
+        function handleTrollCheckbox(checkbox) {
+            if (checkbox.checked) {
+                playSound('pop');
+                showToast("ممتاز! بس خلك منتبه للمربع...", "info");
+                clearTimeout(checkboxTimeout);
+                checkboxTimeout = setTimeout(() => {
+                    checkbox.checked = false;
+                    playSound('boing');
+                    raiseBloodPressure(5, 3, "المربع غير رأيه وشال علامة الصح! 😜");
+                }, 2200);
+            }
+        }
+
+        function fakeSubmitReset() {
+            playSound('error');
+            document.getElementById('troll-name').value = '';
+            document.getElementById('phone-slider').value = 500000000;
+            updatePhoneSlider(500000000);
+            document.getElementById('troll-checkbox').checked = false;
+            raiseBloodPressure(14, 9, "ههههه! هذا الزر الأخضر يمسح البيانات، زر الإرسال الحقيقي صغير عاليسار 😈");
+        }
+
+        function realSubmitForm() {
+            const isChecked = document.getElementById('troll-checkbox').checked;
+            if (!isChecked) {
+                playSound('error');
+                raiseBloodPressure(8, 5, "لازم توافق على الشروط قبل ما ينشال الصح تلقائياً! 🏃‍♂️");
+                return;
+            }
+            playSound('pop');
+            showToast("كفو! قدرت ترسل النموذج المستحيل! (بس ما راح نسوي فيه شي) 🎉", "info");
+            raiseBloodPressure(4, 2);
+        }
+
+        // ==========================================
+        // 7. بانر الكوكيز والإعلان المنبثق
+        // ==========================================
+        let cookieRejectCount = 0;
+        function handleCookieReject() {
+            cookieRejectCount++;
+            playSound('boing');
+            const cookieText = document.getElementById('cookie-text');
+            const rejectBtn = document.getElementById('cookie-reject-btn');
+
+            if (cookieRejectCount === 1) {
+                cookieText.textContent = "متأكد تبي ترفض؟ ترى الكوكيز حقتنا لذيذة بالشوكولاتة! 🍫";
+                rejectBtn.textContent = "اي متأكد ارفض";
+            } else if (cookieRejectCount === 2) {
+                cookieText.textContent = "آخر فرصة! لو رفضت بنزعل منك ونرفع ضغطك زيادة 😢";
+                rejectBtn.textContent = "ارفض وخلصني!";
+                raiseBloodPressure(6, 4);
+            } else {
+                document.getElementById('cookie-banner').style.transform = 'translateY(120%)';
+                showToast("خلاص قفلنا البانر... بس أخذنا الكوكيز غصب عنك 🍪😈", "info");
+                // إظهار الإعلان المنبثق بعد ثانيتين
+                setTimeout(openFakePopup, 2000);
+            }
+        }
+
+        function acceptCookies() {
+            playSound('pop');
+            document.getElementById('cookie-banner').style.transform = 'translateY(120%)';
+            showToast("شكراً لموافقتك! تم بيع بياناتك بنجاح 💸😂", "info");
+            setTimeout(openFakePopup, 2500);
+        }
+
+        let popupCloseAttempts = 0;
+        function openFakePopup() {
+            document.getElementById('fake-popup').classList.remove('hidden');
+            playSound('pop');
+        }
+
+        function handleFakePopupClose() {
+            popupCloseAttempts++;
+            playSound('boing');
+            const card = document.getElementById('popup-card');
+            
+            if (popupCloseAttempts < 3) {
+                // تحريك النافذة أو تغيير مكان زر الإغلاق
+                const offsetX = (Math.random() * 60 - 30).toFixed(0);
+                const offsetY = (Math.random() * 60 - 30).toFixed(0);
+                card.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+                raiseBloodPressure(5, 3, "زر الإغلاق مزيف! حاول مرة ثانية 😜");
+            } else {
+                card.style.transform = 'translate(0, 0)';
+                document.getElementById('fake-popup').classList.add('hidden');
+                showToast("أخيراً قدرت تقفل الإعلان المزعج! 👏", "info");
+            }
+        }
+
+        function claimFakePrize() {
+            playSound('error');
+            document.getElementById('popup-title').textContent = "صادوووه! مافي آيفون ولا هم يحزنون 🤣";
+            document.getElementById('popup-desc').textContent = "الهدية الحقيقية هي إنك نسيت الطفش وارتفع ضغطك!";
+            raiseBloodPressure(10, 6);
+            setTimeout(() => {
+                document.getElementById('fake-popup').classList.add('hidden');
+            }, 2200);
+        }
+
+        // ==========================================
+        // 8. شهادة الصبر وإعادة المحاولة
+        // ==========================================
+        function showCertificate() {
+            playSound('pop');
+            const mins = String(Math.floor(secondsWasted / 60)).padStart(2, '0');
+            const secs = String(secondsWasted % 60).padStart(2, '0');
+            
+            document.getElementById('cert-time').textContent = `${mins} دقيقة و ${secs} ثانية`;
+            document.getElementById('cert-bp').textContent = `${systolic} / ${diastolic}`;
+
+            let rank = "أعصاب في الفريزر (بارد جداً) 🧊";
+            if (systolic >= 200) {
+                rank = "بركان على وشك الانفجار! (ينصح بشرب ليمون بالنعناع فوراً) 🍋🌋";
+            } else if (systolic >= 165) {
+                rank = "مكافح صبور (بس كان باقي شوي وتكسر الشاشة) 😤📱";
+            } else if (systolic >= 135) {
+                rank = "رايق مع شوية نرفزة خفيفة 😎";
+            }
+
+            document.getElementById('cert-rank').textContent = rank;
+            document.getElementById('certificate-modal').classList.remove('hidden');
+        }
+
+        function copyResultText() {
+            const timeStr = document.getElementById('cert-time').textContent;
+            const bpStr = document.getElementById('cert-bp').textContent;
+            const textToCopy = `دخلت موقع "مُبعِد الطفش" وصمدت لمدة (${timeStr}) ووصل ضغط دمي إلى (${bpStr})! 🤯😂`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            showToast("تم نسخ النتيجة! أرسلها لأخوياك خلهم ينقهرون 📋🔥", "info");
+        }
+
+        function restartChallenge() {
+            systolic = 120;
+            diastolic = 80;
+            secondsWasted = 0;
+            runawayAttempts = 0;
+            redClicks = 0;
+            popupCloseAttempts = 0;
+
+            document.getElementById('bp-value').textContent = '120 / 80';
+            document.getElementById('bp-value').className = 'font-black text-sm sm:text-base text-emerald-600';
+            document.getElementById('bp-status').textContent = 'رايق';
+            document.getElementById('bp-status').className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+            document.getElementById('bp-icon').textContent = '🩺';
+            document.getElementById('runaway-counter').textContent = 'محاولات فاشلة: 0';
+            document.getElementById('certificate-modal').classList.add('hidden');
+
+            showToast("رجعنا ضغطك طبيعي... يلا نرفعه من جديد! 😈", "info");
+        }
+    </script>
+</body>
+</html>
